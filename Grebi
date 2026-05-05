@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="⚡ חשמל">
+<title>⚡ ניהול חשמל</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Heebo',sans-serif;background:#0d0f1a;color:#f1f5f9;height:100vh;overflow:hidden;direction:rtl}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:480px;margin:0 auto}
+.hdr{background:#161929;border-bottom:1px solid #2a2f4a;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-icon{width:36px;height:36px;background:#f59e0b;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.hdr-name{font-size:17px;font-weight:900}
+.hdr-sub{font-size:10px;color:#475569}
+.page{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;padding-bottom:120px}
+.smartbar{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#161929;border-top:1px solid #2a2f4a;padding:8px 12px;z-index:90;display:flex;gap:8px;align-items:center}
+.smartbar input{flex:1;background:#1e2235;border:1.5px solid #2a2f4a;border-radius:22px;padding:10px 16px;font-size:13px;color:#f1f5f9;font-family:inherit;outline:none}
+.smartbar input:focus{border-color:#f59e0b}
+.smartbar button{width:40px;height:40px;background:#f59e0b;border:none;border-radius:50%;font-size:17px;cursor:pointer;flex-shrink:0}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#161929;border-top:1px solid #2a2f4a;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:none;background:none;color:#475569;cursor:pointer;font-family:inherit;transition:color .2s}
+.nav-btn.active{color:#f59e0b}
+.nav-btn .ni{font-size:21px;line-height:1}
+.nav-btn .nl{font-size:9px;font-weight:700}
+.card{background:#161929;border:1px solid #2a2f4a;border-radius:14px;padding:16px;margin-bottom:12px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:#161929;border:1px solid #2a2f4a;border-radius:14px;padding:14px}
+.stat-lbl{font-size:11px;color:#94a3b8;margin-bottom:4px}
+.stat-val{font-size:21px;font-weight:900}
+.stat-sub{font-size:10px;color:#475569;margin-top:2px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:18px;font-weight:900}
+.btn-add{background:#f59e0b;color:#000;border:none;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-back{background:#1e2235;color:#94a3b8;border:1px solid #2a2f4a;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.li{background:#161929;border:1px solid #2a2f4a;border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.li:active{background:#1e2235}
+.li-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.li-body{flex:1;min-width:0}
+.li-name{font-size:14px;font-weight:700;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-sub{font-size:11px;color:#94a3b8}
+.li-right{text-align:left;flex-shrink:0}
+.pill{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.alert{border-radius:14px;padding:13px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.alert-title{font-size:13px;font-weight:800;margin-bottom:2px}
+.alert-sub{font-size:11px;color:#94a3b8}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.qbtn{border-radius:14px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;border:1.5px solid;transition:opacity .15s}
+.qbtn:active{opacity:.7}
+.qbtn .qi{font-size:26px}
+.qbtn .ql{font-size:12px;font-weight:800}
+.div{height:1px;background:#2a2f4a;margin:14px 0}
+.sec-lbl{font-size:11px;font-weight:700;color:#475569;margin-bottom:12px;text-transform:uppercase;letter-spacing:.8px}
+.month-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.month-strip::-webkit-scrollbar{display:none}
+.mchip{flex-shrink:0;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;border:1.5px solid #2a2f4a;color:#475569;background:transparent}
+.mchip.cur{background:#ef4444;border-color:#ef4444;color:#fff}
+.mchip.fut{border-color:#3b82f633;color:#3b82f6}
+.mchip.past{opacity:.4}
+.prog-wrap{margin-top:10px}
+.prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-bottom:5px}
+.prog-bar{height:8px;background:#1e2235;border-radius:4px;overflow:hidden;border:1px solid #2a2f4a}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s}
+.tabs{display:flex;background:#1e2235;border-radius:10px;padding:3px;margin-bottom:14px;border:1px solid #2a2f4a}
+.tab{flex:1;padding:9px 6px;border-radius:8px;border:none;background:transparent;color:#475569;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.tab.active{background:#f59e0b;color:#000}
+.wd-row{background:#1e2235;border-radius:10px;padding:11px 13px;margin-bottom:7px;border:1px solid #2a2f4a}
+.wd-hdr{display:flex;justify-content:space-between;margin-bottom:3px}
+.wd-date{font-size:11px;color:#475569}
+.wd-hrs{font-size:13px;font-weight:800;color:#f59e0b}
+.wd-desc{font-size:12px;color:#94a3b8}
+.mat-row{background:#1e2235;border-radius:10px;padding:11px 13px;margin-bottom:7px;border:1px solid #2a2f4a;display:flex;justify-content:space-between;align-items:center}
+.mat-name{font-size:13px;font-weight:700}
+.mat-qty{font-size:11px;color:#94a3b8;margin-top:2px}
+.mat-price{font-size:14px;font-weight:800;color:#ef4444}
+.empty{text-align:center;padding:40px 20px;color:#475569}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty p{font-size:14px;line-height:1.7}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#161929;border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;background:#2a2f4a;border-radius:2px;margin:12px auto 0}
+.modal-head{padding:14px 20px 12px;border-bottom:1px solid #2a2f4a;font-size:18px;font-weight:900}
+.modal-body{padding:16px 20px 40px}
+.fg{margin-bottom:14px}
+.fg label{font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select,.fg textarea{width:100%;background:#1e2235;border:1.5px solid #2a2f4a;border-radius:10px;padding:12px 14px;font-size:15px;color:#f1f5f9;font-family:inherit;outline:none;-webkit-appearance:none}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#f59e0b}
+.fg textarea{height:76px;resize:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.type-btn{padding:12px;border-radius:10px;border:2px solid #2a2f4a;background:#1e2235;color:#94a3b8;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;transition:all .2s}
+.modal-actions{display:flex;gap:10px;margin-top:8px}
+.btn-save{flex:1;background:#f59e0b;color:#000;border:none;border-radius:10px;padding:14px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
+.btn-cancel{background:#1e2235;color:#94a3b8;border:1px solid #2a2f4a;border-radius:10px;padding:14px 20px;font-size:15px;cursor:pointer;font-family:inherit}
+.vat-hint{font-size:11px;color:#f59e0b;margin-top:4px;font-weight:600}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-100px);background:#10b981;color:#fff;padding:10px 22px;border-radius:22px;font-size:14px;font-weight:800;z-index:999;white-space:nowrap;transition:transform .3s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{background:#ef4444}
+.sr-box{background:#1e2235;border:1.5px solid #f59e0b;border-radius:14px;padding:14px;margin-bottom:12px}
+.sr-title{font-size:13px;font-weight:800;color:#f59e0b;margin-bottom:8px}
+.sr-line{font-size:12px;color:#94a3b8;margin-bottom:4px}
+.sr-actions{display:flex;gap:8px;margin-top:10px}
+.sr-yes{background:#f59e0b;color:#000;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.sr-no{background:transparent;color:#475569;border:1px solid #2a2f4a;border-radius:8px;padding:9px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.proj-hdr{background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(139,92,246,.1));border:1px solid rgba(59,130,246,.25);border-radius:14px;padding:18px;margin-bottom:14px}
+.proj-tag{font-size:11px;color:#3b82f6;font-weight:700;margin-bottom:4px;text-transform:uppercase}
+.proj-title{font-size:22px;font-weight:900;margin-bottom:4px}
+.proj-sub{font-size:13px;color:#94a3b8}
+.debt-item{background:#1e2235;border-radius:8px;padding:8px 12px;margin-bottom:6px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-logo">
+      <div class="hdr-icon">⚡</div>
+      <div>
+        <div class="hdr-name">ניהול חשמל</div>
+        <div class="hdr-sub">עוסק מורשה · 2026</div>
+      </div>
+    </div>
+    <div id="hdrDate" style="font-size:12px;color:#475569"></div>
+  </div>
+  <div class="page" id="page"></div>
+  <div class="smartbar">
+    <input id="smartIn" placeholder="הזן חומר / יום עבודה / הכנסה..." onkeydown="if(event.key==='Enter')smartGo()">
+    <button onclick="smartGo()">➤</button>
+  </div>
+  <nav class="nav" id="nav"></nav>
+</div>
+<div class="toast" id="toast"></div>
+<div id="modals"></div>
+
+<script>
+// ── DATA ──
+const MONTHS=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const VAT=0.18;
+const COLORS=["#3b82f6","#10b981","#f59e0b","#8b5cf6","#ef4444","#14b8a6","#f97316","#ec4899"];
+const fmt=n=>Number(n||0).toLocaleString('he-IL',{maximumFractionDigits:0});
+const td=()=>new Date().toISOString().split('T')[0];
+const fd=s=>{if(!s)return'';const p=s.split('-');return p[2]+'/'+p[1]};
+const uid=()=>Math.random().toString(36).slice(2);
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+// init seed
+function seed(){
+  if(!ld('txs').length)sv('txs',[
+    {id:'t1',type:'income',date:'2026-04-30',name:'חליחל מורה',desc:'עבודות חשמל ממד',amount:2300,vat:414,total:2714,paid:'paid',projId:'',cat:'כללי'},
+    {id:'t2',type:'expense',date:'2026-04-30',name:'סעיד חשמל השמש',desc:'חשבונית 01/845148',amount:1792.37,vat:322.63,total:2115,paid:'paid',projId:'',cat:'חומרים'},
+    {id:'t3',type:'expense',date:'2026-04-30',name:'סעיד חשמל השמש',desc:'חוב כללי צבור',amount:28813.56,vat:5186.44,total:34000,paid:'unpaid',projId:'',cat:'חומרים'},
+  ]);
+  if(!ld('clients').length)sv('clients',[{id:'c1',name:'מקוואות הרב דעדוש',phone:'',addr:''}]);
+  if(!ld('openWork').length)sv('openWork',[
+    {id:'o1',client:'מקוואות הרב דעדוש',date:'2026-05-04',desc:"בר יוחאי – תקלה קצר קן",price:0,status:'pending'},
+    {id:'o2',client:'מקוואות הרב דעדוש',date:'2026-05-04',desc:'אביבים – קצר קן ראשי',price:0,status:'pending'},
+    {id:'o3',client:'מקוואות הרב דעדוש',date:'2026-05-04',desc:"מירון – החלפת פרוג'קטור 250 ש\"ח",price:250,status:'pending'},
+    {id:'o4',client:'מקוואות הרב דעדוש',date:'2026-05-04',desc:'פרוד – תקלה חשמל, החלפת שקע',price:0,status:'pending'},
+    {id:'o5',client:'מקוואות הרב דעדוש',date:'2026-05-04',desc:'בר יוחאי – קצר תאורת בור',price:0,status:'pending'},
+    {id:'o6',client:'מקוואות הרב דעדוש',date:'2026-05-04',desc:'בר יוחאי – 3 גופי תאורה 100 ש"ח',price:300,status:'pending'},
+    {id:'o7',client:'מקוואות הרב דעדוש',date:'2026-05-04',desc:'מירון – החלפת בקר אמפרטורה 750 ש"ח',price:750,status:'pending'},
+    {id:'o8',client:'מקוואות הרב דעדוש',date:'2026-05-04',desc:'עלמה – ריכוז, הארקת יסוד, 5 גופי תאורה',price:0,status:'pending'},
+  ]);
+}
+
+// ── STATE ──
+let screen='dashboard';
+let projId=null;
+let projTab='overview';
+let smartResult=null;
+const now=new Date();
+const mi=now.getMonth();
+const ms=now.getFullYear()+'-'+String(mi+1).padStart(2,'0');
+
+// ── UTILS ──
+function showToast(msg,err=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(err?' err':'');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+}
+function pill(label,color){return'<span class="pill" style="color:'+color+';background:'+color+'22">'+label+'</span>'}
+function rerender(){renderPage();renderNav()}
+
+// ── NAV ──
+function renderNav(){
+  const items=[
+    {id:'dashboard',icon:'🏠',label:'בית'},
+    {id:'transactions',icon:'💸',label:'תנועות'},
+    {id:'projects',icon:'📋',label:'פרויקטים'},
+    {id:'clients',icon:'👥',label:'לקוחות'},
+    {id:'open',icon:'🔓',label:'פתוחות'},
+  ];
+  document.getElementById('nav').innerHTML=items.map(item=>{
+    const active=screen===item.id||(item.id==='projects'&&screen==='proj-detail');
+    return '<button class="nav-btn'+(active?' active':'')+'" onclick="goTo(\''+item.id+'\')"><span class="ni">'+item.icon+'</span><span class="nl">'+item.label+'</span></button>';
+  }).join('');
+}
+
+function goTo(s){
+  if(s!=='proj-detail'){projId=null;}
+  screen=s;rerender();
+  document.getElementById('page').scrollTop=0;
+}
+
+// ── PAGE ROUTER ──
+function renderPage(){
+  const pages={
+    dashboard:pageDashboard,
+    transactions:pageTx,
+    projects:pageProjects,
+    'proj-detail':pageProjDetail,
+    clients:pageClients,
+    open:pageOpen,
+  };
+  const sr=smartResult?renderSmartResult():'';
+  document.getElementById('page').innerHTML=sr+(pages[screen]?pages[screen]():'');
+}
+
+function renderSmartResult(){
+  const icons={mat:'🔩',work:'📅',income:'💰'};
+  return '<div class="sr-box">'+
+    '<div class="sr-title">'+(icons[smartResult.type]||'❓')+' זיהיתי</div>'+
+    '<div class="sr-line">→ '+smartResult.raw+'</div>'+
+    (smartResult.amount?'<div class="sr-line">→ סכום: '+fmt(smartResult.amount)+' ₪</div>':'')+
+    '<div class="sr-line" style="color:'+(smartResult.proj?'#94a3b8':'#ef4444')+'">→ '+(smartResult.proj?'פרויקט: '+smartResult.proj.name:'לא זוהה פרויקט')+'</div>'+
+    '<div class="sr-actions">'+
+    '<button class="sr-yes" onclick="confirmSmart()">✅ אשר</button>'+
+    '<button class="sr-no" onclick="dismissSmart()">✕</button>'+
+    '</div></div>';
+}
+
+// ── SMART INPUT ──
+function smartGo(){
+  const raw=document.getElementById('smartIn').value.trim();
+  if(!raw)return;
+  const t=raw.toLowerCase();
+  const nums=raw.match(/[\d,.]+/g)||[];
+  const amount=nums.length?parseFloat(nums[nums.length-1].replace(',','')):0;
+  const projs=ld('projects');
+  const matchProj=projs.find(p=>t.includes(p.name.toLowerCase())||t.includes((p.client||'').toLowerCase()));
+  let type='general';
+  if(['כבל','שקע','לוח','נורה','גוף','קופסה','חוט','צינור','מפסק'].some(k=>t.includes(k)))type='mat';
+  else if(['שעות','שעה','יום עבודה','ביקור','תיקון'].some(k=>t.includes(k)))type='work';
+  else if(['קיבלתי','שולם','הכנסה','תשלום'].some(k=>t.includes(k)))type='income';
+  smartResult={raw,type,amount,proj:matchProj};
+  document.getElementById('smartIn').value='';
+  rerender();
+}
+
+function confirmSmart(){
+  const r=smartResult;
+  if(r.type==='mat'&&r.proj){
+    const mats=ld('mats');
+    mats.push({id:uid(),projId:r.proj.id,name:r.raw.substring(0,40),qty:1,unit:'יח׳',price:r.amount,total:r.amount,supplier:'',date:td()});
+    sv('mats',mats);showToast('🔩 חומר שויך!');
+  }else if(r.type==='work'&&r.proj){
+    const h=r.amount||8;
+    const wds=ld('workDays');
+    wds.push({id:uid(),projId:r.proj.id,date:td(),hours:h,rate:150,total:h*150,desc:r.raw});
+    sv('workDays',wds);showToast('📅 נשמר!');
+  }else if(r.type==='income'){
+    const txs=ld('txs');
+    txs.push({id:uid(),type:'income',date:td(),name:(r.proj&&r.proj.client)||'לקוח',desc:r.raw,amount:r.amount,vat:r.amount*VAT,total:r.amount*(1+VAT),paid:'paid',projId:r.proj?r.proj.id:'',cat:'כללי'});
+    sv('txs',txs);showToast('💰 נרשם!');
+  }else{
+    openModal('tx');
+    setTimeout(()=>{
+      const el=document.getElementById('tx-desc');
+      if(el)el.value=r.raw;
+      const el2=document.getElementById('tx-amount');
+      if(el2&&r.amount){el2.value=r.amount;calcVAT();}
+    },100);
+  }
+  smartResult=null;rerender();
+}
+function dismissSmart(){smartResult=null;rerender();}
+
+// ── DASHBOARD ──
+function pageDashboard(){
+  const txs=ld('txs');
+  const mTxs=txs.filter(t=>t.date.startsWith(ms));
+  const mInc=mTxs.filter(t=>t.type==='income').reduce((s,t)=>s+(t.amount||0),0);
+  const mExp=mTxs.filter(t=>t.type==='expense').reduce((s,t)=>s+(t.amount||0),0);
+  const mCash=mTxs.filter(t=>t.type==='income'&&t.paid==='paid').reduce((s,t)=>s+(t.total||0),0);
+  const mPend=mTxs.filter(t=>t.type==='income'&&t.paid==='pending').reduce((s,t)=>s+(t.total||0),0);
+  const totalDebt=txs.filter(t=>t.type==='expense'&&t.paid==='unpaid').reduce((s,t)=>s+(t.total||0),0);
+  const openPend=ld('openWork').filter(w=>w.status==='pending').length;
+  const allInc=txs.filter(t=>t.type==='income').reduce((s,t)=>s+(t.amount||0),0);
+  const allExp=txs.filter(t=>t.type==='expense').reduce((s,t)=>s+(t.amount||0),0);
+  const strip=MONTHS.map((m,i)=>'<div class="mchip'+(i===mi?' cur':i>mi?' fut':' past')+'">'+m+'</div>').join('');
+
+  return '<div class="month-strip">'+strip+'</div>'+
+    (totalDebt>0?'<div class="alert" style="background:#ef444418;border:1px solid #ef444444"><span style="font-size:22px">🔴</span><div><div class="alert-title" style="color:#ef4444">חוב פתוח: '+fmt(totalDebt)+' ₪</div><div class="alert-sub">סעיד חשמל השמש – לא שולם</div></div></div>':'')+
+    (openPend>0?'<div class="alert" style="background:#f59e0b18;border:1px solid #f59e0b44"><span style="font-size:22px">🔓</span><div><div class="alert-title" style="color:#f59e0b">'+openPend+' עבודות ממתינות לתמחור</div><div class="alert-sub">לחץ פתוחות לפירוט</div></div></div>':'')+
+    '<div class="sec-lbl">📊 '+MONTHS[mi]+' '+now.getFullYear()+'</div>'+
+    '<div class="stat-grid">'+
+    statCard('💰 הכנסות',fmt(mInc),'₪ לפני מע"מ','#10b981')+
+    statCard('💸 הוצאות',fmt(mExp),'₪ לפני מע"מ','#ef4444')+
+    statCard('📊 רווח',fmt(mInc-mExp),'₪ נטו','#3b82f6')+
+    statCard('✅ גבית בפועל',fmt(mCash),'₪ מזומן','#14b8a6')+
+    (mPend>0?statCard('⏳ ממתין לגבייה',fmt(mPend),'₪','#f59e0b'):'')+
+    '</div>'+
+    '<div class="div"></div>'+
+    '<div class="sec-lbl">⚡ פעולות מהירות</div>'+
+    '<div class="qgrid">'+
+    qbtn('#f59e0b','💰','הכנסה חדשה',"openTxModal('income')")+
+    qbtn('#10b981','💸','הוצאה חדשה',"openTxModal('expense')")+
+    qbtn('#3b82f6','📅','יום עבודה',"openModal('work')")+
+    qbtn('#8b5cf6','🔩','הוסף חומר',"openModal('mat')")+
+    '</div>'+
+    '<div class="div"></div>'+
+    '<div class="sec-lbl">📈 שנתי 2026</div>'+
+    '<div class="stat-grid">'+
+    statCard('הכנסות',fmt(allInc),'₪','#10b981')+
+    statCard('רווח שנתי',fmt(allInc-allExp),'₪ נטו','#3b82f6')+
+    '</div>'+
+    '<div class="div"></div>'+
+    '<div class="sec-lbl">📋 תשלומי חובה</div>'+
+    '<div class="card">'+
+    obRow('🏛️ ביטוח לאומי','~185 ₪/חודש','#ef4444')+
+    obRow('📋 מע"מ לתשלום','כל חודשיים ⚠️','#f59e0b')+
+    obRow('💼 מס הכנסה','פטור ✅','#10b981')+
+    '</div>';
+}
+
+function statCard(lbl,val,sub,color){
+  return '<div class="stat" style="border-right:3px solid '+color+'"><div class="stat-lbl">'+lbl+'</div><div class="stat-val" style="color:'+color+'">'+val+'</div><div class="stat-sub">'+sub+'</div></div>';
+}
+function qbtn(color,icon,label,action){
+  return '<div class="qbtn" style="border-color:'+color+'44;background:'+color+'11;color:'+color+'" onclick="'+action+'"><span class="qi">'+icon+'</span><span class="ql">'+label+'</span></div>';
+}
+function obRow(label,val,color){
+  return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #2a2f4a">'+
+    '<span style="font-weight:700;font-size:14px">'+label+'</span>'+
+    pill(val,color)+'</div>';
+}
+
+// ── TRANSACTIONS ──
+function pageTx(){
+  const txs=[...ld('txs')].sort((a,b)=>b.date.localeCompare(a.date));
+  const totInc=txs.filter(t=>t.type==='income').reduce((s,t)=>s+(t.total||0),0);
+  const totExp=txs.filter(t=>t.type==='expense').reduce((s,t)=>s+(t.total||0),0);
+  const rows=txs.length===0?emptyState('💸','אין תנועות עדיין\nלחץ + כדי להוסיף'):txs.map(t=>{
+    const inc=t.type==='income';
+    const pc=t.paid==='paid'?'#10b981':t.paid==='pending'?'#f59e0b':'#ef4444';
+    const pl=t.paid==='paid'?'✅ שולם':t.paid==='pending'?'⏳ ממתין':'❌ לא שולם';
+    return '<div class="li">'+
+      '<div class="li-icon" style="background:'+(inc?'#10b981':'#ef4444')+'22">'+(inc?'💰':'💸')+'</div>'+
+      '<div class="li-body">'+
+        '<div class="li-name">'+t.name+'</div>'+
+        '<div class="li-sub">'+(t.desc||'')+' · '+fd(t.date)+'</div>'+
+        '<div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap">'+pill(pl,pc)+(t.cat&&!inc?pill(t.cat,'#94a3b8'):'')+'</div>'+
+      '</div>'+
+      '<div class="li-right">'+
+        '<div style="font-size:15px;font-weight:800;color:'+(inc?'#10b981':'#ef4444')+'">'+(inc?'+':'-')+fmt(t.total)+' ₪</div>'+
+        '<div style="font-size:9px;color:#475569">+מע"מ</div>'+
+        '<button onclick="delTx(\''+t.id+'\')" style="background:none;border:none;color:#475569;cursor:pointer;font-size:14px;margin-top:2px">🗑️</button>'+
+      '</div></div>';
+  }).join('');
+  return '<div class="sec-hdr"><div class="sec-title">💸 תנועות</div><button class="btn-add" onclick="openTxModal(\'income\')">+ הוסף</button></div>'+
+    '<div style="display:flex;gap:10px;margin-bottom:14px">'+
+    '<div style="flex:1;background:#10b98118;border:1px solid #10b98133;border-radius:10px;padding:12px;text-align:center"><div style="font-size:10px;color:#10b981;font-weight:700;margin-bottom:4px">הכנסות</div><div style="font-size:18px;font-weight:900;color:#10b981">'+fmt(totInc)+' ₪</div></div>'+
+    '<div style="flex:1;background:#ef444418;border:1px solid #ef444433;border-radius:10px;padding:12px;text-align:center"><div style="font-size:10px;color:#ef4444;font-weight:700;margin-bottom:4px">הוצאות</div><div style="font-size:18px;font-weight:900;color:#ef4444">'+fmt(totExp)+' ₪</div></div>'+
+    '</div>'+rows;
+}
+function delTx(id){
+  sv('txs',ld('txs').filter(t=>t.id!==id));
+  showToast('🗑️ נמחק');rerender();
+}
+
+// ── PROJECTS ──
+function pageProjects(){
+  const projs=ld('projects');
+  const wds=ld('workDays');
+  const mats=ld('mats');
+  const rows=projs.length===0?emptyState('📋','אין פרויקטים עדיין\nלחץ + כדי ליצור'):projs.map((p,i)=>{
+    const wd=wds.filter(w=>w.projId===p.id);
+    const mt=mats.filter(m=>m.projId===p.id);
+    const cost=wd.reduce((s,w)=>s+(w.total||0),0)+mt.reduce((s,m)=>s+(m.total||0),0);
+    const profit=(p.quote||0)-cost;
+    const col=COLORS[i%COLORS.length];
+    return '<div class="li" onclick="openProj(\''+p.id+'\')">'+
+      '<div class="li-icon" style="background:'+col+'22">📁</div>'+
+      '<div class="li-body">'+
+        '<div class="li-name">'+p.name+'</div>'+
+        '<div class="li-sub">'+(p.client||'')+' · '+wd.length+' ימים · '+mt.length+' חומרים</div>'+
+        '<div style="margin-top:4px;display:flex;gap:6px">'+
+          (p.quote?'<span style="font-size:11px;color:#3b82f6;font-weight:700">הצעה: '+fmt(p.quote)+' ₪</span>':'')+
+          '<span style="font-size:11px;color:#ef4444">עלות: '+fmt(cost)+' ₪</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="li-right"><div style="font-size:15px;font-weight:800;color:'+(profit>=0?'#10b981':'#ef4444')+'">'+fmt(profit)+' ₪</div><div style="font-size:9px;color:#475569">רווח</div></div>'+
+      '</div>';
+  }).join('');
+  return '<div class="sec-hdr"><div class="sec-title">📋 פרויקטים</div><button class="btn-add" onclick="openModal(\'proj\')">+ חדש</button></div>'+rows;
+}
+function openProj(id){projId=id;projTab='overview';screen='proj-detail';rerender();document.getElementById('page').scrollTop=0;}
+
+// ── PROJECT DETAIL ──
+function pageProjDetail(){
+  if(!projId)return'';
+  const projs=ld('projects');
+  const proj=projs.find(p=>p.id===projId);
+  if(!proj)return'';
+  const wds=ld('workDays').filter(w=>w.projId===projId);
+  const mts=ld('mats').filter(m=>m.projId===projId);
+  const txs=ld('txs').filter(t=>String(t.projId)===String(projId));
+  const totalWork=wds.reduce((s,w)=>s+(w.total||0),0);
+  const totalMat=mts.reduce((s,m)=>s+(m.total||0),0);
+  const totalHrs=wds.reduce((s,w)=>s+(w.hours||0),0);
+  const quote=proj.quote||0;
+  const cost=totalWork+totalMat;
+  const profit=quote-cost;
+  const usedPct=quote>0?Math.min(100,Math.round(cost/quote*100)):0;
+  const barCol=usedPct>85?'#ef4444':usedPct>60?'#f59e0b':'#10b981';
+
+  const tabs=['overview','workdays','materials','finance'];
+  const tabLabels=['סקירה','📅 עבודה','🔩 חומרים','💰 כספים'];
+
+  let tabContent='';
+  if(projTab==='overview'){
+    tabContent=wds.length===0&&mts.length===0?emptyState('📋','עדיין אין נתונים\nהוסף ימי עבודה וחומרים'):
+      (wds.length?'<div class="sec-lbl">📅 עבודה אחרונה</div>'+[...wds].reverse().slice(0,3).map(wdRow).join(''):'')
+      +(mts.length?'<div class="sec-lbl" style="margin-top:10px">🔩 חומרים אחרונים</div>'+[...mts].reverse().slice(0,3).map(matRow).join(''):'');
+  }else if(projTab==='workdays'){
+    tabContent=(wds.length===0?emptyState('📅','אין ימי עבודה עדיין'):[...wds].reverse().map(wdRow).join(''))+
+      (wds.length?'<div style="display:flex;justify-content:space-between;padding:10px 0;font-size:14px;font-weight:800;color:#f59e0b;border-top:1px solid #2a2f4a"><span>סה"כ: '+totalHrs+' שעות</span><span>'+fmt(totalWork)+' ₪</span></div>':'')+
+      '<button onclick="openWDforProj(\''+projId+'\')" style="width:100%;margin-top:8px;background:#f59e0b;color:#000;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">📅 + יום עבודה</button>';
+  }else if(projTab==='materials'){
+    tabContent=(mts.length===0?emptyState('🔩','אין חומרים עדיין'):[...mts].reverse().map(matRow).join(''))+
+      (mts.length?'<div style="text-align:left;padding:8px 0;font-size:14px;font-weight:800;color:#ef4444;border-top:1px solid #2a2f4a">סה"כ: '+fmt(totalMat)+' ₪</div>':'')+
+      '<button onclick="openMatForProj(\''+projId+'\')" style="width:100%;margin-top:8px;background:#ef4444;color:#fff;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">🔩 + חומר</button>';
+  }else if(projTab==='finance'){
+    tabContent='<div class="card">'+
+      finRow('💰 הצעה שנסגרה',fmt(quote)+' ₪','#3b82f6')+
+      finRow('📅 עלות עבודה',fmt(totalWork)+' ₪','#f59e0b')+
+      finRow('🔩 עלות חומרים',fmt(totalMat)+' ₪','#ef4444')+
+      finRow('📊 עלות כוללת',fmt(cost)+' ₪','#f97316')+
+      '<div style="display:flex;justify-content:space-between;padding:10px 0 0"><span style="font-size:16px;font-weight:900">✅ רווח</span><span style="font-size:18px;font-weight:900;color:'+(profit>=0?'#10b981':'#ef4444')+'">'+fmt(profit)+' ₪</span></div>'+
+      '</div>'+
+      (txs.length?'<div class="sec-lbl">תנועות כספיות</div>'+txs.map(t=>'<div class="li"><div class="li-icon" style="background:'+(t.type==='income'?'#10b981':'#ef4444')+'22">'+(t.type==='income'?'💰':'💸')+'</div><div class="li-body"><div class="li-name">'+t.name+'</div><div class="li-sub">'+fd(t.date)+'</div></div><div class="li-right" style="font-size:15px;font-weight:800;color:'+(t.type==='income'?'#10b981':'#ef4444')+'">'+(t.type==='income'?'+':'-')+fmt(t.total)+' ₪</div></div>').join(''):'')+
+      '<button onclick="openIncomeForProj(\''+projId+'\')" style="width:100%;margin-top:8px;background:#10b981;color:#fff;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">💰 + הכנסה לפרויקט</button>';
+  }
+
+  return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'+
+    '<button class="btn-back" onclick="goTo(\'projects\')">← חזרה</button>'+
+    '<div style="display:flex;gap:8px">'+
+    '<button onclick="openWDforProj(\''+projId+'\')" style="background:#3b82f6;color:#fff;border:none;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">📅 עבודה</button>'+
+    '<button onclick="openMatForProj(\''+projId+'\')" style="background:#ef4444;color:#fff;border:none;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">🔩 חומר</button>'+
+    '</div></div>'+
+    '<div class="proj-hdr">'+
+      '<div class="proj-tag">📋 פרויקט</div>'+
+      '<div class="proj-title">'+proj.name+'</div>'+
+      '<div class="proj-sub">'+(proj.client||'')+(proj.addr?' · '+proj.addr:'')+'</div>'+
+      (quote>0?'<div class="prog-wrap"><div class="prog-lbl"><span>עלות מול הצעה</span><span>'+fmt(cost)+' / '+fmt(quote)+' ₪</span></div><div class="prog-bar"><div class="prog-fill" style="width:'+usedPct+'%;background:'+barCol+'"></div></div></div>':'')+
+    '</div>'+
+    '<div class="stat-grid">'+
+      (quote>0?statCard('💰 הצעה שנסגרה',fmt(quote),'₪','#3b82f6'):'')+
+      statCard('📅 ימי עבודה',wds.length,totalHrs+' שעות · '+fmt(totalWork)+' ₪','#f59e0b')+
+      statCard('🔩 חומרים',fmt(totalMat),'₪ · '+mts.length+' פריטים','#ef4444')+
+      statCard('📊 רווח צפוי',fmt(profit),'₪ ('+(quote>0?Math.round(profit/quote*100):0)+'%)','#'+(profit>=0?'10b981':'ef4444'))+
+    '</div>'+
+    '<div class="tabs">'+tabs.map((tab,i)=>'<button class="tab'+(projTab===tab?' active':'')+'" onclick="switchProjTab(\''+tab+'\')">'+tabLabels[i]+'</button>').join('')+'</div>'+
+    tabContent;
+}
+function switchProjTab(tab){projTab=tab;rerender();}
+function wdRow(w){return'<div class="wd-row"><div class="wd-hdr"><span class="wd-date">'+fd(w.date)+'</span><span class="wd-hrs">'+w.hours+' שעות · '+fmt(w.total)+' ₪</span></div><div class="wd-desc">'+(w.desc||'ללא תיאור')+'</div>'+(w.rate?'<div style="font-size:10px;color:#475569;margin-top:2px">'+fmt(w.rate)+' ₪/שעה</div>':'')+'</div>';}
+function matRow(m){return'<div class="mat-row"><div><div class="mat-name">'+m.name+'</div><div class="mat-qty">'+m.qty+' '+(m.unit||'יח׳')+(m.supplier?' · '+m.supplier:'')+'</div></div><div class="mat-price">'+fmt(m.total)+' ₪</div></div>';}
+function finRow(l,v,col){return'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2a2f4a"><span style="font-weight:700">'+l+'</span><span style="font-weight:800;color:'+col+'">'+v+'</span></div>';}
+function openWDforProj(id){document.getElementById('wd-projId').value=id;openModal('work');}
+function openMatForProj(id){document.getElementById('mt-projId').value=id;openModal('mat');}
+function openIncomeForProj(id){
+  const proj=ld('projects').find(p=>p.id===id);
+  setTxType('income');
+  setTimeout(()=>{
+    document.getElementById('tx-name').value=proj?proj.client||'':'';
+    document.getElementById('tx-projId').value=id;
+  },100);
+  openModal('tx');
+}
+
+// ── CLIENTS ──
+function pageClients(){
+  const clients=ld('clients');
+  const tasks=ld('tasks');
+  const rows=clients.length===0?emptyState('👥','אין לקוחות קבועים עדיין'):clients.map((cl,i)=>{
+    const ct=tasks.filter(t=>String(t.clientId)===String(cl.id));
+    const total=ct.reduce((s,t)=>s+(t.total||0),0);
+    const pend=ct.filter(t=>t.status==='pending').length;
+    const col=COLORS[i%COLORS.length];
+    return '<div class="card">'+
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:'+(ct.length?'12':'0')+'px">'+
+        '<div class="li-icon" style="background:'+col+'22;flex-shrink:0">👤</div>'+
+        '<div style="flex:1"><div style="font-size:15px;font-weight:800">'+cl.name+'</div>'+
+        '<div style="font-size:11px;color:#94a3b8">'+ct.length+' משימות'+(pend?' · '+pend+' ממתינות':'')+'</div></div>'+
+        '<div style="text-align:left"><div style="font-size:16px;font-weight:900;color:#10b981">'+fmt(total)+' ₪</div><div style="font-size:9px;color:#475569">+מע"מ</div></div>'+
+      '</div>'+
+      ct.slice(-2).map(t=>'<div class="debt-item"><div style="font-size:12px;font-weight:600;flex:1;margin-left:8px">'+t.desc.substring(0,35)+(t.desc.length>35?'...':'')+'</div><div style="font-size:12px;font-weight:800;color:#10b981;flex-shrink:0">'+fmt(t.total)+' ₪</div></div>').join('')+
+      '<button onclick="openTaskFor(\''+cl.id+'\')" style="width:100%;margin-top:4px;background:transparent;border:1.5px dashed #2a2f4a;border-radius:8px;padding:8px;color:#475569;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ הוסף משימה</button>'+
+      '</div>';
+  }).join('');
+  return '<div class="sec-hdr"><div class="sec-title">👥 לקוחות קבועים</div><button class="btn-add" onclick="openModal(\'client\')">+ לקוח</button></div>'+rows;
+}
+function openTaskFor(id){document.getElementById('tk-clientId').value=id;openModal('task');}
+
+// ── OPEN WORK ──
+function pageOpen(){
+  const ow=ld('openWork');
+  const pend=ow.filter(w=>w.status==='pending').length;
+  const prog=ow.filter(w=>w.status==='progress').length;
+  const done=ow.filter(w=>w.status==='done').length;
+  const rows=ow.length===0?emptyState('🔓','אין עבודות פתוחות'):ow.map(w=>{
+    const sc=w.status==='pending'?'#ef4444':w.status==='progress'?'#f59e0b':'#10b981';
+    const sl=w.status==='pending'?'🔴 ממתין':w.status==='progress'?'🟡 הצעה':'🟢 לפרויקט';
+    return '<div class="li" style="flex-direction:column;align-items:stretch;gap:8px">'+
+      '<div style="display:flex;gap:12px">'+
+        '<div class="li-icon" style="background:'+sc+'22">🔧</div>'+
+        '<div style="flex:1"><div class="li-name">'+w.client+'</div>'+
+        '<div style="font-size:12px;color:#94a3b8;margin-top:2px;line-height:1.4">'+w.desc+'</div>'+
+        '<div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap">'+pill(sl,sc)+(w.price>0?pill('~'+fmt(w.price)+' ₪','#3b82f6'):'')+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div style="display:flex;gap:6px;margin-right:52px">'+
+        (w.status!=='done'?'<button onclick="updOW(\''+w.id+'\',\'done\')" style="flex:1;background:#10b98118;border:1px solid #10b98133;color:#10b981;border-radius:7px;padding:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">🟢 לפרויקט</button>':'')+
+        (w.status==='pending'?'<button onclick="updOW(\''+w.id+'\',\'progress\')" style="flex:1;background:#f59e0b18;border:1px solid #f59e0b33;color:#f59e0b;border-radius:7px;padding:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">🟡 הצעה</button>':'')+
+        '<button onclick="delOW(\''+w.id+'\')" style="background:#ef444418;border:1px solid #ef444433;color:#ef4444;border-radius:7px;padding:8px 12px;font-size:13px;cursor:pointer">🗑️</button>'+
+      '</div></div>';
+  }).join('');
+  return '<div class="sec-hdr"><div class="sec-title">🔓 עבודות פתוחות</div><button class="btn-add" onclick="openModal(\'open\')">+ הוסף</button></div>'+
+    '<div style="display:flex;gap:8px;margin-bottom:14px">'+
+    cntBox('ממתינות',pend,'#ef4444')+cntBox('הצעה',prog,'#f59e0b')+cntBox('לפרויקט',done,'#10b981')+
+    '</div>'+rows;
+}
+function cntBox(l,n,col){return'<div style="flex:1;text-align:center;background:'+col+'18;border:1px solid '+col+'33;border-radius:10px;padding:10px"><div style="font-size:22px;font-weight:900;color:'+col+'">'+n+'</div><div style="font-size:10px;color:#94a3b8">'+l+'</div></div>';}
+function updOW(id,status){const ow=ld('openWork');const i=ow.findIndex(w=>w.id===id);if(i>=0){ow[i].status=status;sv('openWork',ow);rerender();}}
+function delOW(id){sv('openWork',ld('openWork').filter(w=>w.id!==id));showToast('🗑️ נמחק');rerender();}
+
+function emptyState(icon,text){return'<div class="empty"><div class="empty-icon">'+icon+'</div><p>'+text.replace('\n','<br>')+'</p></div>';}
+
+// ── MODALS ──
+let txTypeVal='income';
+function setTxType(t){
+  txTypeVal=t;
+  const bi=document.getElementById('btn-inc');
+  const be=document.getElementById('btn-exp');
+  const cg=document.getElementById('cat-grp');
+  if(!bi)return;
+  if(t==='income'){
+    bi.style.cssText='border-color:#10b981;background:#10b98122;color:#10b981;padding:12px;border-radius:10px;border:2px solid;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit';
+    be.style.cssText='border-color:#2a2f4a;background:#1e2235;color:#94a3b8;padding:12px;border-radius:10px;border:2px solid;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit';
+    if(cg)cg.style.display='none';
+  }else{
+    be.style.cssText='border-color:#ef4444;background:#ef444422;color:#ef4444;padding:12px;border-radius:10px;border:2px solid;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit';
+    bi.style.cssText='border-color:#2a2f4a;background:#1e2235;color:#94a3b8;padding:12px;border-radius:10px;border:2px solid;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit';
+    if(cg)cg.style.display='block';
+  }
+}
+function calcVAT(){
+  const a=parseFloat(document.getElementById('tx-amount').value)||0;
+  document.getElementById('tx-total').value=a?(a*(1+VAT)).toFixed(2):'';
+  document.getElementById('vat-hint').textContent=a?'מע"מ: '+fmt(a*VAT)+' ₪':'';
+}
+function calcWD(){
+  const h=parseFloat(document.getElementById('wd-hours').value)||0;
+  const r=parseFloat(document.getElementById('wd-rate').value)||0;
+  document.getElementById('wd-hint').textContent=h&&r?'סה"כ: '+fmt(h*r)+' ₪':'';
+}
+function calcMat(){
+  const q=parseFloat(document.getElementById('mt-qty').value)||0;
+  const p=parseFloat(document.getElementById('mt-price').value)||0;
+  document.getElementById('mt-hint').textContent=q&&p?'סה"כ: '+fmt(q*p)+' ₪':'';
+}
+function calcTask(){
+  const w=parseFloat(document.getElementById('tk-work').value)||0;
+  const m=parseFloat(document.getElementById('tk-mat').value)||0;
+  const base=w+m;
+  document.getElementById('tk-hint').textContent=base?'סה"כ+מע"מ: '+fmt(base*(1+VAT))+' ₪':'';
+}
+
+function openTxModal(type){
+  txTypeVal=type;
+  openModal('tx');
+  setTimeout(()=>setTxType(type),50);
+}
+
+function openModal(id){
+  const projs=ld('projects');
+  const clients=ld('clients');
+  const projOpts=projs.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');
+  const clOpts=clients.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');
+
+  const modals={
+    tx: '<div class="modal-handle"></div><div class="modal-head">'+(txTypeVal==='income'?'💰 הכנסה חדשה':'💸 הוצאה חדשה')+'</div><div class="modal-body">'+
+      '<div class="type-toggle">'+
+      '<button id="btn-inc" class="type-btn" style="border-color:#10b981;background:#10b98122;color:#10b981" onclick="setTxType(\'income\')">💰 הכנסה</button>'+
+      '<button id="btn-exp" class="type-btn" onclick="setTxType(\'expense\')">💸 הוצאה</button>'+
+      '</div>'+
+      '<div class="fg"><label>תאריך</label><input type="date" id="tx-date" value="'+td()+'"></div>'+
+      '<div class="fg"><label>לקוח / ספק</label><input type="text" id="tx-name" placeholder="שם"></div>'+
+      '<div class="fg"><label>תיאור</label><input type="text" id="tx-desc" placeholder="תיאור"></div>'+
+      (projs.length?'<div class="fg"><label>פרויקט</label><select id="tx-projId"><option value="">ללא שיוך</option>'+projOpts+'</select></div>':'<input type="hidden" id="tx-projId" value="">')+
+      '<div class="row2">'+
+      '<div class="fg"><label>סכום לפני מע"מ ₪</label><input type="number" id="tx-amount" placeholder="0" oninput="calcVAT()"><div class="vat-hint" id="vat-hint"></div></div>'+
+      '<div class="fg"><label>סה"כ+מע"מ ₪</label><input type="number" id="tx-total" placeholder="0" readonly style="opacity:.5"></div>'+
+      '</div>'+
+      '<div class="fg" id="cat-grp" style="display:'+(txTypeVal==='expense'?'block':'none')+'"><label>קטגוריה</label><select id="tx-cat"><option>כללי</option><option>חומרים</option><option>כלים וציוד</option><option>דלק ונסיעות</option><option>ביטוח</option><option>שכר מקצועי</option></select></div>'+
+      '<div class="fg"><label>סטטוס</label><select id="tx-paid"><option value="paid">✅ שולם</option><option value="pending">⏳ ממתין</option><option value="unpaid">❌ לא שולם</option></select></div>'+
+      '<div class="modal-actions"><button class="btn-save" onclick="saveTx()">💾 שמור</button><button class="btn-cancel" onclick="closeModal()">ביטול</button></div>'+
+      '</div>',
+
+    proj: '<div class="modal-handle"></div><div class="modal-head">📋 פרויקט חדש</div><div class="modal-body">'+
+      '<div class="fg"><label>שם הפרויקט</label><input type="text" id="pj-name" placeholder="דירה הרצל 5"></div>'+
+      '<div class="fg"><label>לקוח</label><input type="text" id="pj-client"></div>'+
+      '<div class="fg"><label>כתובת</label><input type="text" id="pj-addr"></div>'+
+      '<div class="fg"><label>💰 מחיר הצעה שנסגרה ₪</label><input type="number" id="pj-quote" placeholder="0"></div>'+
+      '<div class="fg"><label>תאריך פתיחה</label><input type="date" id="pj-date" value="'+td()+'"></div>'+
+      '<div class="fg"><label>הערות</label><textarea id="pj-notes"></textarea></div>'+
+
+```
+  '<div class="modal-actions"><button class="btn-save" onclick="saveProj()">💾 צור פרויקט</button><button class="btn-cancel" onclick="closeModal()">ביטול</button></div>'+
+  '</div>',
+
+work: '<div class="modal-handle"></div><div class="modal-head">📅 יום עבודה</div><div class="modal-body">'+
+  '<div class="fg"><label>פרויקט</label><select id="wd-projId"><option value="">בחר פרויקט...</option>'+projOpts+'</select></div>'+
+  '<div class="fg"><label>תאריך</label><input type="date" id="wd-date" value="'+td()+'"></div>'+
+  '<div class="row2">'+
+  '<div class="fg"><label>שעות עבודה</label><input type="number" id="wd-hours" placeholder="8" step="0.5" oninput="calcWD()"></div>'+
+  '<div class="fg"><label>מחיר לשעה ₪</label><input type="number" id="wd-rate" value="150" oninput="calcWD()"></div>'+
+  '</div>'+
+  '<div class="vat-hint" id="wd-hint" style="margin-bottom:12px"></div>'+
+  '<div class="fg"><label>תיאור העבודה</label><textarea id="wd-desc" placeholder="מה בוצע?"></textarea></div>'+
+  '<div class="modal-actions"><button class="btn-save" onclick="saveWD()">💾 שמור</button><button class="btn-cancel" onclick="closeModal()">ביטול</button></div>'+
+  '</div>',
+
+mat: '<div class="modal-handle"></div><div class="modal-head">🔩 הוספת חומר</div><div class="modal-body">'+
+  '<div class="fg"><label>פרויקט</label><select id="mt-projId"><option value="">בחר פרויקט...</option>'+projOpts+'</select></div>'+
+  '<div class="fg"><label>שם החומר</label><input type="text" id="mt-name" placeholder="כבל 3×1.5 מ׳"></div>'+
+  '<div class="row2">'+
+  '<div class="fg"><label>כמות</label><input type="number" id="mt-qty" value="1" oninput="calcMat()"></div>'+
+  '<div class="fg"><label>יחידה</label><input type="text" id="mt-unit" value="יח׳"></div>'+
+  '</div>'+
+  '<div class="fg"><label>מחיר ליחידה ₪</label><input type="number" id="mt-price" placeholder="0" oninput="calcMat()"></div>'+
+  '<div class="vat-hint" id="mt-hint" style="margin-bottom:12px"></div>'+
+  '<div class="fg"><label>ספק</label><input type="text" id="mt-supplier" placeholder="שם הספק"></div>'+
+  '<div class="modal-actions"><button class="btn-save" onclick="saveMat()">💾 שמור</button><button class="btn-cancel" onclick="closeModal()">ביטול</button></div>'+
+  '</div>',
+
+client: '<div class="modal-handle"></div><div class="modal-head">👤 לקוח קבוע חדש</div><div class="modal-body">'+
+  '<div class="fg"><label>שם</label><input type="text" id="cl-name"></div>'+
+  '<div class="fg"><label>טלפון</label><input type="tel" id="cl-phone" placeholder="050-0000000"></div>'+
+  '<div class="fg"><label>כתובת</label><input type="text" id="cl-addr"></div>'+
+  '<div class="modal-actions"><button class="btn-save" onclick="saveCl()">💾 הוסף</button><button class="btn-cancel" onclick="closeModal()">ביטול</button></div>'+
+  '</div>',
+
+task: '<div class="modal-handle"></div><div class="modal-head">📌 משימה ללקוח</div><div class="modal-body">'+
+  '<div class="fg"><label>לקוח</label><select id="tk-clientId"><option value="">בחר לקוח...</option>'+clOpts+'</select></div>'+
+  '<div class="fg"><label>תאריך</label><input type="date" id="tk-date" value="'+td()+'"></div>'+
+  '<div class="fg"><label>כתובת</label><input type="text" id="tk-addr"></div>'+
+  '<div class="fg"><label>תיאור המשימה</label><textarea id="tk-desc" placeholder="מה בוצע?"></textarea></div>'+
+  '<div class="row2">'+
+  '<div class="fg"><label>מחיר עבודה ₪</label><input type="number" id="tk-work" placeholder="0" oninput="calcTask()"></div>'+
+  '<div class="fg"><label>חומרים ₪</label><input type="number" id="tk-mat" placeholder="0" oninput="calcTask()"></div>'+
+  '</div>'+
+  '<div class="vat-hint" id="tk-hint" style="margin-bottom:12px"></div>'+
+  '<div class="fg"><label>סטטוס</label><select id="tk-status"><option value="done">✅ בוצע</option><option value="progress">🔄 בתהליך</option><option value="pending">⏳ ממתין</option></select></div>'+
+  '<div class="modal-actions"><button class="btn-save" onclick="saveTk()">💾 שמור</button><button class="btn-cancel" onclick="closeModal()">ביטול</button></div>'+
+  '</div>',
+
+open: '<div class="modal-handle"></div><div class="modal-head">🔓 עבודה פתוחה</div><div class="modal-body">'+
+  '<div class="fg"><label>לקוח</label><input type="text" id="ow-client"></div>'+
+  '<div class="fg"><label>תאריך</label><input type="date" id="ow-date" value="'+td()+'"></div>'+
+  '<div class="fg"><label>תיאור העבודה</label><textarea id="ow-desc" placeholder="מה צריך לעשות?"></textarea></div>'+
+  '<div class="fg"><label>מחיר משוער ₪</label><input type="number" id="ow-price" placeholder="0"></div>'+
+  '<div class="modal-actions"><button class="btn-save" onclick="saveOW()">💾 שמור</button><button class="btn-cancel" onclick="closeModal()">ביטול</button></div>'+
+  '</div>',
+```
+
+};
+
+const bg=document.createElement(‘div’);
+bg.className=‘modal-bg’;
+bg.id=‘modal-bg’;
+bg.onclick=function(e){if(e.target===bg)closeModal();};
+const m=document.createElement(‘div’);
+m.className=‘modal’;
+m.innerHTML=modals[id]||’’;
+bg.appendChild(m);
+document.getElementById(‘modals’).innerHTML=’’;
+document.getElementById(‘modals’).appendChild(bg);
+}
+function closeModal(){document.getElementById(‘modals’).innerHTML=’’;}
+
+// ── SAVE HANDLERS ──
+function saveTx(){
+const name=document.getElementById(‘tx-name’).value.trim();
+const amount=parseFloat(document.getElementById(‘tx-amount’).value);
+if(!name||!amount){showToast(‘חסרים פרטים’,true);return;}
+const txs=ld(‘txs’);
+txs.push({id:uid(),type:txTypeVal,date:document.getElementById(‘tx-date’).value||td(),name,desc:document.getElementById(‘tx-desc’).value,amount,vat:amount*VAT,total:amount*(1+VAT),paid:document.getElementById(‘tx-paid’).value,projId:document.getElementById(‘tx-projId’).value,cat:(document.getElementById(‘tx-cat’)||{value:‘כללי’}).value});
+sv(‘txs’,txs);closeModal();showToast(‘✅ נשמר!’);rerender();
+}
+function saveProj(){
+const name=document.getElementById(‘pj-name’).value.trim();
+if(!name){showToast(‘חסר שם’,true);return;}
+const projs=ld(‘projects’);
+projs.push({id:uid(),name,client:document.getElementById(‘pj-client’).value,addr:document.getElementById(‘pj-addr’).value,quote:parseFloat(document.getElementById(‘pj-quote’).value)||0,date:document.getElementById(‘pj-date’).value||td(),notes:document.getElementById(‘pj-notes’).value});
+sv(‘projects’,projs);closeModal();showToast(‘📋 פרויקט נוצר!’);rerender();
+}
+function saveWD(){
+const pId=document.getElementById(‘wd-projId’).value;
+const h=parseFloat(document.getElementById(‘wd-hours’).value);
+if(!pId||!h){showToast(‘חסרים פרטים’,true);return;}
+const r=parseFloat(document.getElementById(‘wd-rate’).value)||0;
+const wds=ld(‘workDays’);
+wds.push({id:uid(),projId:pId,date:document.getElementById(‘wd-date’).value||td(),hours:h,rate:r,total:h*r,desc:document.getElementById(‘wd-desc’).value});
+sv(‘workDays’,wds);closeModal();showToast(‘📅 נשמר!’);rerender();
+}
+function saveMat(){
+const pId=document.getElementById(‘mt-projId’).value;
+const name=document.getElementById(‘mt-name’).value.trim();
+if(!pId||!name){showToast(‘חסרים פרטים’,true);return;}
+const q=parseFloat(document.getElementById(‘mt-qty’).value)||1;
+const p=parseFloat(document.getElementById(‘mt-price’).value)||0;
+const mats=ld(‘mats’);
+mats.push({id:uid(),projId:pId,name,qty:q,unit:document.getElementById(‘mt-unit’).value,price:p,total:q*p,supplier:document.getElementById(‘mt-supplier’).value,date:td()});
+sv(‘mats’,mats);closeModal();showToast(‘🔩 חומר נוסף!’);rerender();
+}
+function saveCl(){
+const name=document.getElementById(‘cl-name’).value.trim();
+if(!name){showToast(‘חסר שם’,true);return;}
+const cls=ld(‘clients’);
+cls.push({id:uid(),name,phone:document.getElementById(‘cl-phone’).value,addr:document.getElementById(‘cl-addr’).value});
+sv(‘clients’,cls);closeModal();showToast(‘👤 לקוח נוסף!’);rerender();
+}
+function saveTk(){
+const cId=document.getElementById(‘tk-clientId’).value;
+const desc=document.getElementById(‘tk-desc’).value.trim();
+if(!cId||!desc){showToast(‘חסרים פרטים’,true);return;}
+const w=parseFloat(document.getElementById(‘tk-work’).value)||0;
+const m=parseFloat(document.getElementById(‘tk-mat’).value)||0;
+const base=w+m;
+const tasks=ld(‘tasks’);
+tasks.push({id:uid(),clientId:cId,date:document.getElementById(‘tk-date’).value||td(),addr:document.getElementById(‘tk-addr’).value,desc,work:w,mat:m,base,vat:base*VAT,total:base*(1+VAT),status:document.getElementById(‘tk-status’).value});
+sv(‘tasks’,tasks);closeModal();showToast(‘📌 משימה נשמרה!’);rerender();
+}
+function saveOW(){
+const client=document.getElementById(‘ow-client’).value.trim();
+const desc=document.getElementById(‘ow-desc’).value.trim();
+if(!client||!desc){showToast(‘חסרים פרטים’,true);return;}
+const ow=ld(‘openWork’);
+ow.push({id:uid(),client,date:document.getElementById(‘ow-date’).value||td(),desc,price:parseFloat(document.getElementById(‘ow-price’).value)||0,status:‘pending’});
+sv(‘openWork’,ow);closeModal();showToast(‘🔓 נוסף!’);rerender();
+}
+
+// ── INIT ──
+seed();
+document.getElementById(‘hdrDate’).textContent=now.getDate()+’ ’+MONTHS[mi];
+rerender();
+</script>
+
+</body>
+</html>
